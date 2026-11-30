@@ -149,9 +149,7 @@ class QuoteController extends AbstractController
         $this->quoteMailer->sendForQuote($quote, count($attachments));
 
         return $this->json([
-            'message' => $normalizedDescription['replacedDash']
-                ? 'Demande envoyée, tiret cadratin remplacé automatiquement.'
-                : 'Demande envoyée. Un e-mail de confirmation vous a été adressé.',
+            'message' => 'Demande envoyée. Nous vous recontacterons prochainement.',
             'id' => $quote->getId(),
         ], 201);
     }

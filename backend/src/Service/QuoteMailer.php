@@ -55,19 +55,6 @@ class QuoteMailer
                 'ville' => $quote->getCity(),
             ];
 
-            $confirmation = (new TemplatedEmail())
-                ->from($from)
-                ->to($quote->getEmail())
-                ->subject($this->text('email.confirmation.subject', $vars))
-                ->htmlTemplate('email/confirmation.html.twig')
-                ->context([
-                    'intro' => $this->text('email.confirmation.intro', $vars),
-                    'outro' => $this->text('email.confirmation.outro', $vars),
-                    'summary' => $this->summary($quote),
-                ]);
-            $confirmation->getHeaders()->addTextHeader('X-Quote-Id', (string) $quote->getId());
-            $this->mailer->send($confirmation);
-
             $recipient = $this->setting('notification_email') ?: $this->fallbackRecipient;
             $notification = (new TemplatedEmail())
                 ->from($from)

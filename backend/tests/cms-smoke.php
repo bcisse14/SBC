@@ -187,8 +187,8 @@ try {
     };
     $adminPath = getenv('ADMIN_PATH') ?: '/atelier-admin';
     (new \App\Service\QuoteMailer($mailer, $em, 'http://localhost:8080', $adminPath, 'recipient@example.invalid', 'sender@example.invalid'))->sendForQuote($quote, 1);
-    $assert(count($mailer->messages) === 2, 'Confirmation et notification non préparées.');
-    $notification = $mailer->messages[1];
+    $assert(count($mailer->messages) === 1, 'Une notification interne doit être préparée sans confirmation client.');
+    $notification = $mailer->messages[0];
     $assert($notification instanceof \Symfony\Bridge\Twig\Mime\TemplatedEmail, 'Notification sans gabarit.');
     $assert($notification->getContext()['link'] === 'http://localhost:8080/'.trim($adminPath, '/').'?quote='.$testQuoteId, 'Lien de notification hors de la nouvelle adresse admin.');
     foreach (['new', 'contacted', 'visit_planned', 'quote_sent', 'won', 'lost', 'archived'] as $status) {

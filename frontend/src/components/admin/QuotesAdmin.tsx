@@ -34,6 +34,20 @@ export function QuotesAdmin({ csrfToken, notify, createEstimate }: { csrfToken: 
     return () => { active = false; };
   }, [attempt]);
   const quote = quotes.find((quote) => quote.id === selected);
+  async function remove() {
+    if (!quote || !window.confirm("Supprimer définitivement cette demande ? Les devis associés seront conservés, mais les pièces jointes seront supprimées.")) return;
+    setBusy(true);
+    try {
+      await adminRequest(`/api/admin/quotes/${quote.id}`, { method: "DELETE" }, csrfToken);
+      setQuotes((items) => items.filter((item) => item.id !== quote.id));
+      setSelected(null);
+      notify("Demande supprimée.");
+    } catch (error) {
+      notify(errorMessage(error), true);
+    } finally {
+      setBusy(false);
+    }
+  }
   return <section>
     <div className="cms-section-heading"><div><p className="cms-eyebrow">Suivi commercial</p><h2>Demandes de devis</h2><p className="mt-2 text-sm text-gray-500">Retrouvez les coordonnées, le projet et les pièces jointes de vos clients.</p></div></div>
     {error ? <p className="cms-error" role="alert">{error}<button className="ml-3 underline" onClick={() => setAttempt(attempt + 1)}>Réessayer</button></p> : null}
@@ -55,7 +69,10 @@ export function QuotesAdmin({ csrfToken, notify, createEstimate }: { csrfToken: 
       </div>
       {quote ? <article className="cms-panel space-y-5 p-6">
         <h3 className="font-serif text-4xl">{quote.firstName} {quote.lastName}</h3>
-        <button type="button" className="btn-primary" onClick={() => createEstimate(quote.id)}>Créer le devis</button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => createEstimate(quote.id)}>Créer le devis</button>
+          <button type="button" className="cms-danger-link" disabled={busy} onClick={remove}>Supprimer la demande</button>
+        </div>
         <p className="cms-help">Reprenez les coordonnées et le projet, chiffrez les prestations puis enregistrez un brouillon ou téléchargez le PDF. Les devis déjà créés se retrouvent dans Devis et clients.</p>
         <div className="space-y-2 text-sm"><p><a className="underline" href={`mailto:${quote.email}`}>{quote.email}</a></p><p><a className="underline" href={`tel:${quote.phone}`}>{quote.phone}</a></p>
           <p>{quote.postalCode} {quote.city}</p>{quote.callbackTime ? <p>Rappel : {quote.callbackTime}</p> : null}</div>

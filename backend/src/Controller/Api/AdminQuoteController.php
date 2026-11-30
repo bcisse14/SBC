@@ -56,6 +56,32 @@ class AdminQuoteController extends AbstractController
         ], $rows));
     }
 
+    #[Route('/{id<\d+>}', name: 'delete', methods: ['DELETE'])]
+    public function delete(int $id, Request $request): JsonResponse
+    {
+        if (!$this->csrfRequestGuard->isValid($request)) {
+            return $this->json(['message' => 'Jeton CSRF invalide.'], 419);
+        }
+
+        $quote = $this->entityManager->getRepository(QuoteRequest::class)->find($id);
+        if (!$quote instanceof QuoteRequest) {
+            return $this->json(['message' => 'Demande introuvable.'], 404);
+        }
+
+        $attachments = $this->entityManager->getRepository(QuoteAttachment::class)->findBy(['quoteRequest' => $quote]);
+        foreach ($attachments as $attachment) {
+            $path = $this->projectDir . '/' . $attachment->getStoragePath();
+            if (is_file($path) && !unlink($path)) {
+                return $this->json(['message' => 'La pièce jointe ne peut pas être supprimée.'], 500);
+            }
+        }
+
+        $this->entityManager->remove($quote);
+        $this->entityManager->flush();
+
+        return $this->json(['message' => 'Demande supprimée. Les devis associés sont conservés.']);
+    }
+
     #[Route('/{id}/status', name: 'update_status', methods: ['PATCH'])]
     public function updateStatus(int $id, Request $request): JsonResponse
     {
