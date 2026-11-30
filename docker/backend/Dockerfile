@@ -22,7 +22,8 @@ RUN composer dump-autoload --classmap-authoritative \
     && test -f vendor/autoload_runtime.php
 
 RUN mkdir -p var/cache var/log var/share \
-    && chown -R www-data:www-data var
+    && chown -R www-data:www-data var \
+    && chmod -R ug+rwX var
 
 USER www-data
 CMD ["php-fpm", "-F"]
