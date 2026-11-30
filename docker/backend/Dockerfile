@@ -16,7 +16,7 @@ RUN composer install --no-interaction --prefer-dist --no-progress --no-scripts
 COPY docker/backend/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY backend/ ./
 
-RUN composer dump-autoload --classmap-authoritative --no-scripts
+RUN composer dump-autoload --classmap-authoritative
 
 RUN mkdir -p var/cache var/log var/share \
     && chown -R www-data:www-data var
