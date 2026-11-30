@@ -11,6 +11,3 @@ framework:
                     multiplier: 3
                     max_delay: 600000
             failed: 'doctrine://default?queue_name=failed&auto_setup=0'
-
-        routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
