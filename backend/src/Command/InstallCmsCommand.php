@@ -63,6 +63,7 @@ class InstallCmsCommand extends Command
             'id' => bin2hex(random_bytes(8)), 'type' => $type, 'title' => $title, 'body' => $body,
             'hidden' => false, ...$extra,
         ];
+        $markerPersisted = false;
         $cta = ['linkLabel' => 'Demander un devis', 'linkUrl' => '/contact#devis'];
         $pages = [
             ['', 'Accueil', [
@@ -124,11 +125,12 @@ class InstallCmsCommand extends Command
             if ($this->em->getRepository(CmsDocument::class)->findOneBy(['resource' => 'pages', 'slug' => $slug])) {
                 continue;
             }
-            if (!isset($settings['_cms_initialized'])) {
+            if (!isset($settings['_cms_initialized']) && !$markerPersisted) {
                 $marker = new Setting();
                 $marker->setSettingKey('_cms_initialized');
                 $marker->setSettingValue('1');
                 $this->em->persist($marker);
+                $markerPersisted = true;
             }
             $page = new CmsDocument();
             $this->catalog->apply('pages', $page, [

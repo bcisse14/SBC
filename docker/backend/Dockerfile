@@ -1,10 +1,10 @@
 FROM php:8.4-fpm
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libzip-dev libmagickwand-dev \
+    && apt-get install -y --no-install-recommends git unzip libzip-dev libmagickwand-dev libpq-dev \
     && pecl install imagick \
     && docker-php-ext-enable imagick \
-    && docker-php-ext-install opcache pdo_mysql zip \
+    && docker-php-ext-install opcache pdo_pgsql zip \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

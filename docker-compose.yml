@@ -1,16 +1,14 @@
 services:
-  mysql:
-    image: mysql:8.0
-    command: --default-authentication-plugin=mysql_native_password
+  postgres:
+    image: postgres:16
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: sbc
-      MYSQL_USER: sbc
-      MYSQL_PASSWORD: sbc
+      POSTGRES_DB: sbc
+      POSTGRES_USER: sbc
+      POSTGRES_PASSWORD: sbc
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-usbc", "-psbc"]
+      test: ["CMD-SHELL", "pg_isready -U sbc -d sbc"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -27,7 +25,7 @@ services:
     environment:
       APP_ENV: dev
       APP_SECRET: dev-secret-change-me
-      DATABASE_URL: mysql://sbc:sbc@mysql:3306/sbc?serverVersion=8.0&charset=utf8mb4
+      DATABASE_URL: postgresql://sbc:sbc@postgres:5432/sbc?serverVersion=16
       DEFAULT_URI: http://localhost:${APP_PORT:-8080}
       MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
       NOTIFICATION_EMAIL: sbc.nefzi@gmail.com
@@ -37,7 +35,7 @@ services:
     volumes:
       - backend_share:/var/www/backend/var/share
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
 
   worker:
@@ -73,5 +71,5 @@ services:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
-  mysql_data:
+  postgres_data:
   backend_share:

@@ -1,12 +1,12 @@
 # SBC - Site vitrine + SBC Studio
 
-Monorepo MySQL + Symfony + Next.js pour le site public SBC et son CMS prive "SBC Studio". Les pages existantes et les nouvelles pages sont composables depuis l'interface. L'administration est accessible sur `/atelier-admin`, et la connexion sur `/atelier-admin/login`.
+Monorepo PostgreSQL + Symfony + Next.js pour le site public SBC et son CMS prive "SBC Studio". Les pages existantes et les nouvelles pages sont composables depuis l'interface. L'administration est accessible sur `/atelier-admin`, et la connexion sur `/atelier-admin/login`.
 
 ## Stack
 - Backend: Symfony 7.4, PHP 8.3+ (image Docker PHP 8.4), Doctrine ORM, Security, Validator, Mailer, Messenger.
 - Frontend: Next.js App Router, TypeScript, Tailwind, react-hook-form, zod.
-- Base: MySQL 8 (utf8mb4, InnoDB).
-- Infra locale: Docker Compose (Nginx, backend, node, mysql).
+- Base: PostgreSQL 16 (compatible Neon).
+- Infra locale: Docker Compose (Nginx, backend, node, PostgreSQL).
 
 ## Arborescence
 - backend: API et logique metier
@@ -35,10 +35,10 @@ Monorepo MySQL + Symfony + Next.js pour le site public SBC et son CMS prive "SBC
 - Site public: http://localhost:8080 (ou le port affiche par `make start`)
 - API Symfony: http://localhost:8080/api (ou le meme port affiche par `make start`)
 - Atelier prive: `/atelier-admin` (defini par `ADMIN_PATH` et `NEXT_PUBLIC_ADMIN_PATH`)
-- MySQL reste prive au reseau Docker, sans port hote expose par defaut.
+- PostgreSQL reste prive au reseau Docker, sans port hote expose par defaut.
 
 ## Demonstration client sur Vercel (frontend seul)
-Le mode demonstration utilise une copie des contenus publics et des photos dans le frontend, sans Symfony ni MySQL.
+Le mode demonstration utilise une copie des contenus publics et des photos dans le frontend, sans Symfony ni PostgreSQL.
 1. Dans Vercel, choisir `frontend` comme **Root Directory**, avec le framework Next.js.
 2. Ajouter `NEXT_PUBLIC_DEMO_MODE=1` et `NEXT_PUBLIC_SITE_URL=https://votre-projet.vercel.app`.
 3. Deployer ou redeployer. Aucune variable API ni aucun secret backend n'est necessaire.
@@ -95,13 +95,16 @@ Les informations juridiques inconnues ne sont pas inventees : SBC doit completer
 - Le constructeur regle les contenus et les presentations prises en charge, pas du code arbitraire. Les regles de validation des demandes, les limites de fichiers, les comptes et la configuration du transport d'e-mails ne se desactivent pas depuis les reglages de presentation. Les champs et limites acceptes sont controles cote serveur.
 
 ### Mise a jour d'une installation existante
-1. Sauvegarder MySQL et le volume `backend_share` avant toute mise a jour.
+1. Sauvegarder PostgreSQL et le volume `backend_share` avant toute mise a jour.
 2. Reconstruire et demarrer les services : `docker compose up -d --build`.
 3. Executer `docker compose exec backend php bin/console doctrine:migrations:migrate --no-interaction`.
 4. Executer `docker compose exec backend php bin/console app:cms:install`.
 5. Executer `docker compose exec backend php bin/console app:home:partners` pour integrer les carrousels et supprimer l'ancienne page Partenaires. Cette operation unique preserve les partenaires existants et ne cree les douze entrees provisoires que si leur collection est vide. Les executions suivantes preservent les modifications du Studio.
 
 Ne pas recharger les fixtures pour effectuer cette mise a jour : elles purgent les donnees. La migration ajoute les tables et colonnes sans effacer les contenus. L'initialisation cree les pages initiales en reprenant les textes et photos existants, sans ecraser les pages deja presentes. Un marqueur interne empeche de recreer ulterieurement des pages volontairement supprimees ou renommees.
+
+### Migration depuis une ancienne base MySQL
+Les migrations du projet ciblent maintenant PostgreSQL et Neon. Ne pas executer ces versions modifiees directement sur une base MySQL existante. Pour conserver une installation MySQL, exporter les donnees applicatives, initialiser une base PostgreSQL vide avec les migrations, puis importer les donnees en controlant les identifiants, les JSON, les booleens, les dates et les sequences. Tester cette conversion sur une copie avant d'utiliser Neon en production.
 
 ### Verifications CMS
 - `cd frontend && npm run build`
