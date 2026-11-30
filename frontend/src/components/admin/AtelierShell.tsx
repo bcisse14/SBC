@@ -6,7 +6,6 @@ import type { AdminMedia, CmsRecord, CmsSchema } from "@/lib/cms-types";
 import { AdminApiError, adminRequest, errorMessage } from "@/lib/admin-api";
 import { ResourceEditor } from "@/components/admin/ResourceEditor";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
-import { SharedContentEditor } from "@/components/admin/SharedContentEditor";
 import { QuotesAdmin } from "@/components/admin/QuotesAdmin";
 import { SiteSettingsEditor } from "@/components/admin/SiteSettingsEditor";
 import { EstimatesAdmin } from "@/components/admin/EstimatesAdmin";
@@ -24,7 +23,7 @@ const navigation = [
     ["settings", "Entreprise et coordonnées", "◎"], ["photos", "Photos partagées", "↗"],
   ] },
   { title: "Votre activité", items: [
-    ["quotes", "Demandes de devis", "✉"], ["content", "E-mails automatiques", "↪"],
+    ["quotes", "Demandes de devis", "✉"],
     ["estimates", "Devis et clients", "▤"],
   ] },
 ];
@@ -198,7 +197,6 @@ export function AtelierShell() {
         {schema.resources[active] ? <ResourceEditor key={`${active}-${initialId ?? ""}`} initialId={initialId} resource={active} schema={schema} csrfToken={csrfToken} media={media} upload={upload} notify={notify} onDirty={onDirty} navigate={navigate} /> : null}
         {active === "media" ? <MediaLibrary media={media} upload={upload} refresh={refreshMedia} csrfToken={csrfToken} notify={notify} onDirty={onDirty} /> : null}
         {active === "settings" || active === "appearance" || active === "interface" ? <SiteSettingsEditor key={active} mode={active} csrfToken={csrfToken} media={media} upload={upload} notify={notify} onDirty={onDirty} /> : null}
-        {active === "content" ? <SharedContentEditor module="content" csrfToken={csrfToken} notify={notify} onDirty={onDirty} /> : null}
         {active === "quotes" ? <QuotesAdmin csrfToken={csrfToken} notify={notify} createEstimate={(id) => navigate("estimates", id)} /> : null}
         {active === "estimates" ? <EstimatesAdmin key={`estimates-${initialId ?? ""}`} initialRequestId={initialId} csrfToken={csrfToken} notify={notify} onDirty={onDirty} /> : null}
       </main>
