@@ -10,6 +10,7 @@ RUN apt-get update \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/backend
+ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY backend/composer.json backend/composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-progress --no-scripts
 
