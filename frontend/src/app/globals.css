@@ -1207,6 +1207,10 @@ html {
   padding-inline: 1rem;
 }
 
+.image-lightbox .project-lightbox-image {
+  overflow: hidden;
+}
+
 .project-lightbox-image picture {
   display: block;
   width: 100%;
