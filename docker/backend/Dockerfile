@@ -15,6 +15,7 @@ COPY backend/composer.json backend/composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-progress --no-scripts
 
 COPY docker/backend/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+COPY docker/backend/entrypoint.sh /usr/local/bin/backend-entrypoint
 COPY backend/ ./
 RUN touch .env
 
@@ -23,7 +24,8 @@ RUN composer dump-autoload --classmap-authoritative \
 
 RUN mkdir -p var/cache var/log var/share \
     && chown -R www-data:www-data var \
-    && chmod -R ug+rwX var
+    && chmod -R ug+rwX var \
+    && chmod +x /usr/local/bin/backend-entrypoint
 
-USER www-data
+ENTRYPOINT ["/usr/local/bin/backend-entrypoint"]
 CMD ["php-fpm", "-F"]
