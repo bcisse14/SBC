@@ -464,7 +464,7 @@ html {
   object-fit: cover;
 }
 
-.site-section--home-hero .site-hero-photo img {
+.site-section--home-hero :is(.site-hero-photo, .image-lightbox) img {
   transform: rotate(4deg) scale(1.08);
   transform-origin: center;
 }
